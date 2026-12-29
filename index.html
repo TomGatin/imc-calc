@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Santé & Nutrition</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Prise en charge diététique</h1>
+            <button type="button" id="theme-toggle" class="icon-btn" title="Passer en mode sombre">🌙</button>
+            <nav class="tabs" aria-label="Services">
+                <!-- Les onglets de besoins viennent des réglages (reglages.js) -->
+                <button type="button" class="tab" id="tab-enterale" data-tab="enterale">Nutrition entérale</button>
+                <button type="button" class="tab tab-right" id="tab-parametres" data-tab="parametres">Paramètres</button>
+            </nav>
+        </header>
+
+        <!-- Vue Besoins : Gériatrie / Adulte / Réanimation -->
+        <main class="dashboard-layout" id="vue-besoins">
+            <!-- Sidebar: Données Patient -->
+            <section class="card input-section">
+                <h2>Données du Patient</h2>
+                
+                <div class="input-group">
+                    <label for="taille">Taille (cm)</label>
+                    <input type="number" id="taille" placeholder="ex: 165" min="50" max="300" step="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="poids-initial">Poids Initial (kg)</label>
+                    <input type="number" id="poids-initial" placeholder="ex: 75" min="20" max="300" step="0.1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="poids-actuel">Poids Actuel (kg)</label>
+                    <input type="number" id="poids-actuel" placeholder="ex: 68.5" min="20" max="300" step="0.1">
+                </div>
+
+                <button id="btn-reset" class="btn-primary">Effacer / Nouveau Patient</button>
+            </section>
+
+            <!-- Main Content: Résultats -->
+            <section class="results-grid">
+                <!-- IMC Result -->
+                <div class="card result-card">
+                    <div class="result-header">
+                        <h3>IMC</h3>
+                        <span class="badge" id="imc-badge">À définir</span>
+                    </div>
+                    <div class="result-main">
+                        <span class="label">IMC Actuel</span>
+                        <div class="value-group">
+                            <span class="result-value" id="res-imc">--</span>
+                        </div>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-row">
+                            <span>Poids retenu pour calculs*</span>
+                            <strong><span id="res-poids-base">--</span> kg</strong>
+                        </div>
+                        <div class="detail-row" id="row-poids-ajuste" style="display: none;">
+                            <span>Poids ajusté (IMC <span class="imc-ref">25</span>)</span>
+                            <strong><span id="res-poids-cible">--</span> kg</strong>
+                        </div>
+                        <small class="note">*Poids actuel si IMC &lt; <span class="imc-ref">25</span>, sinon Poids ajusté</small>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="imc-progress"></div>
+                    </div>
+                </div>
+
+                <!-- Perte de Poids Result -->
+                <div class="card result-card">
+                    <div class="result-header">
+                        <h3>Suivi de Poids</h3>
+                    </div>
+                    <div class="result-main">
+                        <span class="label">Évolution</span>
+                        <div class="value-group">
+                            <span class="result-value" id="res-perte-kg">--</span>
+                            <span class="unit">kg</span>
+                        </div>
+                    </div>
+                    <div class="result-main">
+                        <span class="label">Variation relative</span>
+                        <div class="value-group">
+                            <span class="result-value" id="res-perte-pct">--</span>
+                            <span class="unit">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Besoins Nutritionnels Result -->
+                <div class="card result-card col-span-2">
+                    <div class="result-header">
+                        <h3>Besoins Nutritionnels Journaliers</h3>
+                        <div class="segmented" id="choix-etat" role="group" aria-label="État nutritionnel" hidden></div>
+                    </div>
+                    <div class="needs-sections">
+                        <div class="need-category">
+                            <h4>Apports Caloriques</h4>
+                            <div class="needs-grid-inner" id="besoins-kcal"></div>
+                        </div>
+
+                        <div class="need-category">
+                            <h4>Apports Protidiques</h4>
+                            <div class="needs-grid-inner" id="besoins-prot"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Vue Nutrition entérale -->
+        <main class="dashboard-layout" id="vue-enterale" hidden>
+            <section class="card input-section">
+                <h2>Administration</h2>
+                <div id="ne-lignes"></div>
+                <button type="button" id="ne-ajouter" class="btn-secondary">+ Ajouter un produit</button>
+            </section>
+
+            <section class="enterale-resultats">
+                <div class="card fiche-card">
+                    <h3>Dernière fiche patient</h3>
+                    <div class="fiche" id="ne-fiche"></div>
+                    <button type="button" id="btn-fiche" class="btn-secondary">Modifier la fiche</button>
+                </div>
+
+                <div class="card">
+                    <h3>Apports journaliers</h3>
+                    <p class="produit-choisi" id="ne-choisi"></p>
+                    <div class="apports-grid">
+                        <div class="apport">
+                            <span class="need-label">Énergie</span>
+                            <div class="value-group"><span class="result-value" id="ne-kcal">--</span> <span class="unit">kcal/j</span></div>
+                            <div class="comparaison" id="cmp-kcal">
+                                <div class="jauge" aria-hidden="true"><div class="jauge-cible"></div><div class="jauge-valeur"></div></div>
+                                <p>Besoin : <strong class="cmp-plage"></strong></p>
+                                <p class="cmp-texte"></p>
+                            </div>
+                        </div>
+                        <div class="apport">
+                            <span class="need-label">Protides</span>
+                            <div class="value-group"><span class="result-value" id="ne-prot">--</span> <span class="unit">g/j</span></div>
+                            <div class="comparaison" id="cmp-prot">
+                                <div class="jauge" aria-hidden="true"><div class="jauge-cible"></div><div class="jauge-valeur"></div></div>
+                                <p>Besoin : <strong class="cmp-plage"></strong></p>
+                                <p class="cmp-texte"></p>
+                            </div>
+                        </div>
+                        <div class="apport">
+                            <span class="need-label">Lipides</span>
+                            <div class="value-group"><span class="result-value" id="ne-lip">--</span> <span class="unit">g/j</span></div>
+                        </div>
+                        <div class="apport">
+                            <span class="need-label">Glucides</span>
+                            <div class="value-group"><span class="result-value" id="ne-glu">--</span> <span class="unit">g/j</span></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Une ligne de produit, recopiée par common.js -->
+        <template id="modele-ligne">
+            <div class="ligne-produit">
+                <div class="ligne-entete">
+                    <label class="input-group"><span>Produit</span><select class="ne-produit"></select></label>
+                    <button type="button" class="btn-danger ligne-retirer" aria-label="Retirer ce produit" title="Retirer ce produit">×</button>
+                </div>
+                <div class="ligne-saisie">
+                    <div class="segmented" role="group" aria-label="Mode de saisie">
+                        <button type="button" data-mode="volume">Volume</button>
+                        <button type="button" data-mode="vitesse">Vitesse</button>
+                    </div>
+                    <div class="champ-volume">
+                        <label class="input-group"><span>Volume de la journée (ml)</span><input type="number" class="grand-champ ne-volume" placeholder="ex: 1000" min="0" step="any"></label>
+                        <span class="unit unite-volume">ml/j</span>
+                    </div>
+                    <div class="vitesse">
+                        <span class="lettre-v" aria-hidden="true">V</span>
+                        <input type="number" class="grand-champ ne-vitesse" aria-label="Vitesse en ml par heure" placeholder="ex: 55" min="0" step="any">
+                        <span class="unit">ml/h</span>
+                    </div>
+                </div>
+                <small class="note ligne-detail"></small>
+            </div>
+        </template>
+
+        <!-- Vue Paramètres -->
+        <main id="vue-parametres" hidden>
+            <div class="dashboard-layout">
+                <section class="card param-menu">
+                    <div class="segmented" id="param-section" role="group" aria-label="Type de réglage">
+                        <button type="button" data-section="onglets">Onglets</button>
+                        <button type="button" data-section="produits">Produits</button>
+                    </div>
+                    <div class="param-liste" id="param-liste"></div>
+                    <div class="param-outils">
+                        <button type="button" id="param-ajouter" class="btn-primary"></button>
+                        <button type="button" id="param-trier" class="btn-secondary" title="Trier la liste par ordre alphabétique" aria-label="Trier par ordre alphabétique">Trier A → Z</button>
+                    </div>
+                </section>
+                <section class="card param-formulaire" id="param-formulaire"></section>
+            </div>
+            <section class="card param-actions">
+                <button type="button" id="param-exporter" class="btn-secondary">Exporter</button>
+                <button type="button" id="param-importer" class="btn-secondary">Importer</button>
+                <input type="file" id="param-fichier" accept=".json,application/json" hidden>
+                <button type="button" id="param-origine" class="btn-secondary">Valeurs d’origine</button>
+                <p id="param-message" role="status"></p>
+                <button type="button" id="param-annuler" class="btn-secondary" hidden>Annuler</button>
+                <button type="button" id="param-enregistrer" class="btn-primary">Enregistrer</button>
+            </section>
+        </main>
+
+        <footer>Made by Tom Gatin</footer>
+    </div>
+    <script src="reglages.js"></script>
+    <script src="common.js"></script>
+    <script src="parametres.js"></script>
+</body>
+</html>

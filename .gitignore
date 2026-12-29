@@ -1,0 +1,8 @@
+# Tout est ignoré sauf les fichiers de l'appli (scans et tableur restent privés)
+*
+!.gitignore
+!index.html
+!style.css
+!reglages.js
+!common.js
+!parametres.js
